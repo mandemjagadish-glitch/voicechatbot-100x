@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>100x: Stage 1 Voice Bot — Mandem Jagadish Kumar</title>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg-1:#071026; --bg-2:#061826; --card:#071427;
+      --accent:#7c3aed; --accent-2:#5b21b6; --muted:#98a0b3; --text:#e6eef8;
+      --glass: rgba(255,255,255,0.03);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family:Inter,system-ui,Segoe UI,Roboto; color:var(--text);
+      background: radial-gradient(800px 400px at 10% 10%, rgba(124,58,237,0.08), transparent),
+                  linear-gradient(180deg,var(--bg-1) 0%, var(--bg-2) 100%);
+      display:flex;align-items:center;justify-content:center;padding:28px
+    }
+
+    .container{width:100%;max-width:900px}
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.015));
+      border:1px solid rgba(255,255,255,0.04);
+      padding:20px;border-radius:16px;box-shadow:0 10px 40px rgba(2,6,23,0.7);
+      display:grid;grid-template-columns:220px 1fr;gap:18px;align-items:start;
+    }
+
+    /* Left column */
+    .profile{
+      display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center;padding:10px
+    }
+    .avatar{width:120px;height:120px;border-radius:16px;display:grid;place-items:center;font-weight:700;font-size:22px;background:linear-gradient(135deg,var(--accent),var(--accent-2));box-shadow:0 6px 22px rgba(91,33,182,0.18)}
+    h1{margin:6px 0 0;font-size:18px}
+    p.role{margin:0;color:var(--muted);font-size:13px}
+    .meta{display:flex;gap:8px;margin-top:6px}
+    .meta .pill{background:var(--glass);padding:6px 10px;border-radius:999px;border:1px solid rgba(255,255,255,0.02);font-size:12px;color:var(--muted)}
+
+    /* Right column */
+    .controls{display:flex;align-items:center;gap:12px}
+    .mic-wrap{display:flex;flex-direction:column;gap:8px;align-items:center}
+    .mic{width:76px;height:76px;border-radius:999px;display:grid;place-items:center;font-weight:700;font-size:22px;cursor:pointer;border:3px solid transparent;transition:all .18s ease;background:linear-gradient(180deg, rgba(124,58,237,0.16), rgba(91,33,182,0.12))}
+    .mic.active{transform:scale(1.06);box-shadow:0 8px 30px rgba(124,58,237,0.12);border-color:rgba(124,58,237,0.45)}
+    .mic .emoji{font-size:28px}
+    .btn{background:linear-gradient(90deg,var(--accent),var(--accent-2));border:none;padding:10px 14px;border-radius:10px;color:white;font-weight:600;cursor:pointer}
+    .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--text)}
+
+    .status{font-size:13px;color:#9fb1ff}
+    .hint{font-size:13px;color:var(--muted)}
+
+    .transcript{
+      background:rgba(255,255,255,0.02);padding:14px;border-radius:12px;border:1px dashed rgba(255,255,255,0.03);min-height:86px;color:var(--muted);white-space:pre-wrap;overflow:auto;font-size:14px
+    }
+
+    .qa-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+    .chip{padding:8px 12px;border-radius:999px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.02);cursor:pointer;font-size:13px}
+
+    footer{grid-column:1/-1;margin-top:12px;color:var(--muted);font-size:13px;text-align:center}
+
+    /* Responsive */
+    @media (max-width:760px){
+      .card{grid-template-columns:1fr;}
+      .profile{flex-direction:row;align-items:center;gap:14px}
+      .avatar{width:72px;height:72px}
+      .mic{width:64px;height:64px;font-size:18px}
+    }
+
+    /* subtle pulse for listening */
+    @keyframes pulse {
+      0%{box-shadow:0 0 0 0 rgba(124,58,237,0.12)}
+      70%{box-shadow:0 0 0 18px rgba(124,58,237,0)}
+      100%{box-shadow:0 0 0 0 rgba(124,58,237,0)}
+    }
+    .mic.listening{animation:pulse 1.6s infinite}
+
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card" role="application" aria-label="Voice bot for Mandem Jagadish Kumar">
+
+      <div class="profile">
+        <div class="avatar" aria-hidden="true">MJ<br><span style="font-weight:400;font-size:11px;opacity:0.9;display:block;margin-top:6px">Voice Bot</span></div>
+        <div>
+          <h1><strong>Mandem Jagadish Kumar</strong></h1>
+          <p class="role">Ask me about my background, strengths, and goals</p>
+          <div class="meta">
+            <div class="pill">Web Speech</div>
+            <div class="pill">Offline</div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="controls" style="justify-content:space-between">
+          <div style="display:flex;align-items:center;gap:12px">
+            <div id="micBtn" class="mic btn-quiet" role="button" aria-pressed="false" aria-label="Start voice recognition">
+              <div class="emoji">🎤</div>
+            </div>
+
+            <div style="display:flex;flex-direction:column">
+              <div style="display:flex;gap:8px">
+                <button id="speakBtn" class="btn" aria-label="Speak last answer">Speak Answer</button>
+                <button id="stopSpeak" class="btn ghost" aria-label="Stop speaking">Stop</button>
+              </div>
+              <div style="margin-top:8px;display:flex;gap:10px;align-items:center">
+                <div class="status" id="status">Idle</div>
+                <div class="hint">(Chrome recommended)</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="text-align:right;min-width:180px">
+            <div style="font-size:13px;color:var(--muted);margin-bottom:6px">Transcript</div>
+            <div class="transcript" id="transcript">Press the microphone and ask a question — or click a sample below.</div>
+          </div>
+        </div>
+
+        <div class="qa-list" id="qaList" aria-hidden="false" style="margin-top:12px"></div>
+
+        <footer>
+          This page uses your browser's Speech Recognition and Speech Synthesis APIs. It works locally and stores no data.
+        </footer>
+      </div>
+
+    </div>
+  </div>
+
+<script>
+/* ---------------------
+   Pre-written Answers (unchanged)
+----------------------*/
+const ANSWERS = {
+  "life story": "My name is Mandem Jagadish Kumar. I come from a background where hard work and consistency shaped who I am today. My journey has been about overcoming challenges, learning continuously, and pushing myself to grow both personally and professionally. Every step I’ve taken has been focused on becoming a better version of myself.",
+
+  "superpower": "My #1 superpower is staying calm and focused even under pressure. I don’t panic easily, and I’m able to think clearly and find solutions when situations get tough.",
+
+  "top growth areas": "My top three growth areas are: 1) Technical skills – staying updated with the latest tools and technologies, 2) Communication – expressing my ideas clearly and confidently, and 3) Time management & productivity – becoming more efficient and structured with my work.",
+
+  "coworker misconception": "Some coworkers think I'm quiet or reserved, but once they get to know me, they realize I'm actually friendly, collaborative, and full of ideas.",
+
+  "push boundaries": "I push my boundaries by taking on challenges that initially feel uncomfortable, setting higher goals for myself, and learning new skills even when they seem difficult. I believe growth happens when I step outside my comfort zone.",
+
+  "why hire me": "You should hire me because I am disciplined, consistent, and eager to learn. I am committed to improving my skills, staying focused, and contributing positively to the team."
+};
+
+/* ---------------------
+   Question Map
+----------------------*/
+const QUESTION_MAP = [
+  {keys:['life story','tell me about yourself','about your life'], answerKey:'life story'},
+  {keys:['superpower','strength','#1'], answerKey:'superpower'},
+  {keys:['top 3','three','growth areas','want to grow'], answerKey:'top growth areas'},
+  {keys:['misconception','coworker'], answerKey:'coworker misconception'},
+  {keys:['push boundaries','limits','how do you push'], answerKey:'push boundaries'},
+  {keys:['why hire','why should we','why you'], answerKey:'why hire me'}
+];
+
+const examples = [
+  "What should we know about your life story?",
+  "What's your #1 superpower?",
+  "What are the top 3 areas you'd like to grow in?",
+  "What misconception do your coworkers have about you?",
+  "How do you push your boundaries?",
+  "Why should we hire you?"
+];
+
+const qaList = document.getElementById('qaList');
+examples.forEach(text => {
+  const chip = document.createElement('div');
+  chip.className = "chip";
+  chip.textContent = text;
+  chip.tabIndex = 0;
+  chip.onclick = () => handleQuestion(text);
+  chip.onkeyup = (e) => { if(e.key === 'Enter') handleQuestion(text); };
+  qaList.appendChild(chip);
+});
+
+/* ---------------------
+   Speech Recognition
+----------------------*/
+let recognition, listening = false, lastQuestion = "";
+const statusEl = document.getElementById('status');
+const transcriptEl = document.getElementById('transcript');
+const micBtn = document.getElementById('micBtn');
+
+if ("webkitSpeechRecognition" in window || "SpeechRecognition" in window) {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  recognition = new SR();
+  recognition.lang = "en-US";
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+
+  recognition.onstart = () => {
+    listening = true;
+    statusEl.textContent = "Listening...";
+    micBtn.classList.add('active','listening');
+    micBtn.setAttribute('aria-pressed','true');
+  };
+
+  recognition.onend = () => {
+    listening = false;
+    statusEl.textContent = "Idle";
+    micBtn.classList.remove('active','listening');
+    micBtn.setAttribute('aria-pressed','false');
+  };
+
+  recognition.onerror = e => {
+    statusEl.textContent = "Error: " + e.error;
+    micBtn.classList.remove('active','listening');
+  };
+
+  recognition.onresult = event => {
+    const text = event.results[0][0].transcript;
+    lastQuestion = text;
+    handleQuestion(text);
+  };
+} else {
+  statusEl.textContent = "Speech recognition not supported.";
+}
+
+/* Mic click */
+micBtn.onclick = () => {
+  if (!recognition) return;
+  listening ? recognition.stop() : recognition.start();
+};
+
+/* Keyboard shortcut: press Space to toggle mic (when focused on body) */
+document.body.addEventListener('keydown', (e) => {
+  if (e.code === 'Space' && document.activeElement === document.body) {
+    e.preventDefault();
+    if (!recognition) return;
+    listening ? recognition.stop() : recognition.start();
+  }
+});
+
+/* ---------------------
+   Find Matching Answer
+----------------------*/
+function findAnswer(text){
+  const t = text.toLowerCase();
+  for (const map of QUESTION_MAP) {
+    if (map.keys.some(k => t.includes(k))) {
+      return ANSWERS[map.answerKey];
+    }
+  }
+  return "Sorry — I didn't catch that. Try asking something like: \"What's your superpower?\"";
+}
+
+/* ---------------------
+   Speak Function
+----------------------*/
+function speak(text){
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.rate = 1; u.pitch = 1; u.lang = 'en-US';
+  window.speechSynthesis.speak(u);
+}
+
+/* ---------------------
+   Answer Handling
+----------------------*/
+function handleQuestion(text){
+  const answer = findAnswer(text);
+  transcriptEl.textContent = text + "\n\n→ Bot: " + answer;
+  speak(answer);
+}
+
+/* Manual Speak Button */
+document.getElementById("speakBtn").onclick = () => {
+  if (!lastQuestion) return;
+  speak(findAnswer(lastQuestion));
+};
+
+/* Stop Speaking */
+document.getElementById("stopSpeak").onclick = () => {
+  window.speechSynthesis.cancel();
+};
+
+</script>
+</body>
+</html>
